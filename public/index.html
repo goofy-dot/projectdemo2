@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Journey Discovered Packing Demo</title>
+</head>
+
+<style>
+.button {
+  margin-top: 10px;
+  padding: 12px 20px;
+  font-size: 18px;
+  border-radius: 8px;
+  background: linear-gradient(to right, navy, blue);
+  color: yellow;
+  border: 3px solid whitesmoke;
+  cursor: grab;
+  width: 200px;
+}
+
+#items {
+  display: inline-block;
+  vertical-align: top;
+  width: 250px;
+}
+
+.box {
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 40px;
+  padding: 20px;
+  width: 300px;
+  min-height: 600px;
+  border: 3px solid #888;
+  border-radius: 12px;
+  background: rgba(238, 255, 0, 0.539);
+  position: relative;
+  overflow: hidden;
+  
+}
+
+.details {
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 40px;
+  width: 350px;
+  padding: 20px;
+  background: rgba(238, 255, 0, 0.539);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  transform: translate(610px, -640px);
+}
+
+img {
+  width: 120px;
+  height: auto;
+  margin-top: 10px;
+  border-radius: 10px;
+}
+
+#cameraflash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  transform: translate(-50%, -50%);
+  display: none;
+}
+
+.flash {
+  animation: flashAnim 0.4s ease-in-out;
+}
+
+@keyframes flashAnim {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  50%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+body {
+  background: linear-gradient(to right, #ff5fe4, #5900ff);
+  font-family: Arial, sans-serif;
+}
+
+#scanline {
+  width: 100%;
+  height: 4px;
+  background: cyan;
+  top: 0;
+  left: 0;
+  display: none;
+  position: absolute;
+}
+
+.scananim {
+  animation: scanMove 1s linear;
+}
+
+@keyframes scanMove {
+  0%   { top: 0; }
+  50%  { top: 100%; }
+  100% { top: 0%; }
+}
+</style>
+
+<body>
+
+<div id="items">
+  <h3>Items</h3>
+
+  <button class="button" draggable="true" ondragstart="dragItem('Clothes','https://tse4.mm.bing.net/th/id/OIP.UlXn0DidTtWX2wF0pFJ_BQHaIE?r=0&rs=1&pid=ImgDetMain&o=7&rm=3&adlt=strict')">Clothes</button><br>
+  <button class="button" draggable="true" ondragstart="dragItem('Laptop','https://static.vecteezy.com/system/resources/previews/016/713/022/non_2x/online-statistics-icon-free-vector.jpg')">Laptop</button><br>
+  <button class="button" draggable="true" ondragstart="dragItem('Shoes','https://static.vecteezy.com/system/resources/previews/047/406/955/large_2x/black-and-white-cartoon-illustration-of-sport-shoes-for-coloring-book-vector.jpg')">Shoes</button><br>
+  <button class="button" draggable="true" ondragstart="dragItem('Water Bottle','https://img.magnific.com/premium-vector/water-bottle-vector-2d-cartoon-style-flat-illustration-style_1083301-9.jpg')">Water Bottle</button><br>
+  <button class="button" draggable="true" ondragstart="dragItem('Book','https://tse3.mm.bing.net/th/id/OIP.8vNqiL0LUPoAEocY0ge7pgHaHb?r=0&rs=1&pid=ImgDetMain&o=7&rm=3&adlt=strict')">Book</button><br>
+  <div class="phone">
+  <h3>phone</h3>
+  <button class="button" draggable="true" ondragstart="dragItem('samsung','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXAPeKCb9f0TPofhCfACRGYtK12i1P1SdIywFDkQ0ewA&s')">samsung</button><br>
+  <button class="button" draggable="true" ondragstart="dragItem('apple','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXAPeKCb9f0TPofhCfACRGYtK12i1P1SdIywFDkQ0ewA&s')">apple</button><br>
+  </div>
+  <button class="button" draggable="true" ondragstart="dragItem('Headphones','https://thumbs.dreamstime.com/b/image-d-headphones-cartoon-36044879.jpg')">Headphones</button><br>>
+</div>
+
+<div class="box" ondrop="dropItem()" ondragover="event.preventDefault()">
+  <h3>Item Scanner</h3>
+  <div id="scanline"></div>
+  <img id="cameraflash" src="https://c8.alamy.com/comp/KCTP94/photo-digital-camera-with-click-speech-bubble-KCTP94.jpg" alt="Camera Flash">
+  <div id="boxitems">(Drag items here)</div>
+</div>
+
+<div class="details">
+  <h3>Selected Items</h3>
+  <div id="detailscontent">
+    Drag items into the box and then click Show Dimensions.
+  </div>
+
+  <button class="button" onclick="showdimensions()">Show Dimensions</button>
+  <br><br>
+  <button class="button" onclick="startOver()">Start Over</button>
+</div>
+
+<script>
+function scanBox() {
+  let line = document.getElementById("scanline");
+
+  line.style.display = "block";
+  line.classList.add("scananim");
+
+  setTimeout(function() {
+    line.style.display = "none";
+    line.classList.remove("scananim");
+  }, 1000);
+}
+
+function cameraclick() {
+  let flash = document.getElementById("cameraflash");
+  flash.style.display = "block";
+  flash.classList.add("flash");
+
+  setTimeout(function() {
+    flash.style.display = "none";
+    flash.classList.remove("flash");
+  }, 400);
+}
+
+let draggedName = "";
+let draggedImg = "";
+
+function dragItem(name, img) {
+  draggedName = name;
+  draggedImg = img;
+}
+
+function dropItem() {
+  let box = document.getElementById("boxitems");
+
+  if (box.innerHTML === "(Drag items here)") {
+    box.innerHTML = "";
+  }
+
+  box.innerHTML += draggedName + "<br>" +
+                   "<img src='" + draggedImg + "' alt='" + draggedName + "'><br>";
+}
+
+function showdimensions() {
+  cameraclick();
+  scanBox();
+
+  let box = document.getElementById("boxitems").innerHTML;
+  let result = "<b>Dimensions:</b><br><br>";
+
+  if (box.includes("Clothes")) {
+    result += "Clothes — 30cm x 20cm x 10cm<br>";
+  }
+  if (box.includes("Laptop")) {
+    result += "Laptop — 32cm x 22cm x 2cm<br>";
+  }
+  if (box.includes("Shoes")) {
+    result += "Shoes — 28cm x 12cm x 10cm<br>";
+  }
+  if (box.includes("Water Bottle")) {
+    result += "Water Bottle — 25cm x 7cm x 7cm<br>";
+  }
+  if (box.includes("Book")) {
+    result += "Book — 21cm x 14cm x 3cm<br>";
+  }
+  if (box.includes("samsung")) {
+    result += "samsung — 20cm x 18cm x 8cm<br>";
+  }
+  if (box.includes("apple")) {
+    result += "apple — 20cm x 18cm x 8cm<br>";
+  }
+  if (box.includes("Headphones")) {
+    result += "Headphones — 20cm x 18cm x 8cm<br>";
+  }
+
+  if (result === "<b>Dimensions:</b><br><br>") {
+    alert("please drag items into the box first.");
+    return;
+  }
+
+  document.getElementById("detailscontent").innerHTML = result;
+}
+
+function startOver() {
+  document.getElementById("boxitems").innerHTML = "(Drag items here)";
+  document.getElementById("detailscontent").innerHTML =
+    "Drag items into the box and then click Show Dimensions.";
+}
+</script>
+
+</body>
+</html>
